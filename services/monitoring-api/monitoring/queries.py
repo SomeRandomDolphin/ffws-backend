@@ -75,9 +75,9 @@ def history(db, station, start, end, max_points=2000, sensor=None):
             item=dict(row); detail=lookup.get((item['sensor'],item['observed_at']))
             if detail is not None and measurement(station,item['sensor']).get('referenceCm') is not None:
                 value = detail['median_distance']
-                # Kalibokor displays flat readings; retain all other bucket QC.
+                # Display flat readings at every Surabaya station; retain other bucket QC.
                 # Stored observations contain the raw median, including old buckets.
-                if (station == 'lokasi_2_kalibokor' and detail['samples'] >= 5
+                if (detail['samples'] >= 5
                         and detail['valid_samples'] == detail['samples']
                         and detail['invalid_samples'] == 0):
                     value = item['value']

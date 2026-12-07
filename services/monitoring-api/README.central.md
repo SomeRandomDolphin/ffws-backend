@@ -163,4 +163,4 @@ Pengujian mencakup kalibrasi/arsip lama, agregasi dan ekstrem, median grafik ver
 
 Hang Tuah: 500 cm. Kalibokor sensor 1/2: 613 cm. Pucang sensor 1 (sungai): 435 cm; sensor 2 (polder): 530 cm. Depan PLN/Menur: 283 cm. Tinggi air = max(0, acuan sensor - jarak permukaan). Pucang memakai reference_cm_by_sensor; referenceCm tingkat stasiun bernilai null karena acuannya berbeda. Konfirmasi operator ini tidak menyatakan survei elevasi geodetik.
 
-Restart API dan worker setelah perubahan. Checkpoint collector mencakup acuan per sensor sehingga perubahan memicu agregasi ulang jendela bootstrap. Grafik Kalibokor tetap menampilkan nilai stagnan yang lolos pemeriksaan rentang, konflik, dan kelengkapan; aturan prediksi tidak dilonggarkan.
+Restart API dan worker setelah perubahan. Checkpoint collector mencakup acuan per sensor sehingga perubahan memicu agregasi ulang jendela bootstrap. Grafik semua stasiun Surabaya tetap menampilkan nilai stagnan yang lolos pemeriksaan rentang, konflik, dan kelengkapan; aturan prediksi tidak dilonggarkan.
