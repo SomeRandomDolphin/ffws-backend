@@ -15,9 +15,10 @@ from monitoring.exports import run_export
 
 @pytest.mark.parametrize("station,sensor,reference", [
     ("lokasi_1_hang_tuah", "distance", 500),
-    ("lokasi_2_kalibokor", "distance1", 500),
+    ("lokasi_2_kalibokor", "distance1", 613),
+    ("lokasi_3_rumah_pompa_pucang", "distance1", 435),
     ("lokasi_3_rumah_pompa_pucang", "distance2", 530),
-    ("lokasi_4_pln_menur", "distance1", 300),
+    ("lokasi_4_pln_menur", "distance1", 283),
 ])
 def test_backend_calibration_preserves_raw_archive(tmp_path, monkeypatch, station, sensor, reference):
     from api.main import app
@@ -36,7 +37,7 @@ def test_backend_calibration_preserves_raw_archive(tmp_path, monkeypatch, statio
         assert [point['value'] for point in series['points']] == [100, None, reference + 1, 0]
         assert [point['waterLevelCm'] for point in series['points']] == [reference - 100, None, 0, reference]
         current = client.get(f'/v1/stations/{station}/snapshot').json()
-        assert current['referenceCm'] == reference
+        assert current['referenceCm'] == (None if station == 'lokasi_3_rumah_pompa_pucang' else reference)
         legacy = client.get('/surabaya/snapshot').json()
         active = next(item for item in legacy['stations'] if item['id'] == station)
         signal = next(item for item in active['sensors'] if item['id'] == sensor)

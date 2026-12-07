@@ -61,7 +61,7 @@ locations:
       timestamp_column: waktu
       columns: [distance1, distance2]
       measurement: distance_to_surface
-      reference_cm: 500.0
+      reference_cm: 613.0
       archive_metric: water_level
     rainfall:
       table: esp1
@@ -84,6 +84,10 @@ locations:
       columns: [distance1, distance2]
       measurement: distance_to_surface
       reference_cm: 530.0
+      # Operator confirmation: sensor 1 river, sensor 2 polder.
+      reference_cm_by_sensor:
+        distance1: 435.0
+        distance2: 530.0
     rainfall:
       table: esp1
       id_column: id
@@ -104,6 +108,6 @@ locations:
       timestamp_column: waktu
       columns: [distance1]
       measurement: distance_to_surface
-      reference_cm: 300.0
-      # Operational reference restored from frontend commit 0aaf983.
+      reference_cm: 283.0
+      # Operator confirmation: sensor in front of PLN, 2.83 m.
     rainfall: null

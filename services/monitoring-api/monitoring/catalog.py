@@ -27,7 +27,7 @@ def stations():
         items.append({"id": loc["key"], "name": loc["name"], "region": "surabaya",
                       "kind": "water_level", "latitude": coords.get("latitude"),
                       "longitude": coords.get("longitude"),
-                      "referenceCm": loc["water_level"].get("reference_cm")})
+                      "referenceCm": None if loc["water_level"].get("reference_cm_by_sensor") else loc["water_level"].get("reference_cm")})
     for gauge in ("Cendono", "Lawang"):
         items.append({"id": "welang-rain-" + gauge.lower(), "name": gauge, "region": "welang",
                       "kind": "rainfall", "latitude": None, "longitude": None})
@@ -44,5 +44,5 @@ def measurement(station_id, sensor):
             spec = loc["water_level"]
             return {"metric": spec.get("archive_metric") or ("distance" if spec.get("measurement") == "distance_to_surface" else "water_level"),
                     "measurement": spec.get("measurement", "water_level"),
-                    "unit": "cm", "referenceCm": spec.get("reference_cm"), "verification": "unverified"}
+                    "unit": "cm", "referenceCm": spec.get("reference_cm_by_sensor", {}).get(sensor, spec.get("reference_cm")), "verification": "unverified"}
     return {"metric": sensor, "unit": "unverified", "referenceCm": None, "verification": "unverified"}

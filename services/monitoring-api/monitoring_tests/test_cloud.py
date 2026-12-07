@@ -107,3 +107,36 @@ def test_median_series_does_not_create_artificial_gaps_by_downsampling():
  series=format_series(rows,'lokasi_1_hang_tuah',max_points=2)[0]
  assert series['aggregationMethod']=='median_valid_5min'
  assert len(series['points'])==4
+
+
+def test_kalibokor_history_displays_flat_readings_with_other_qc(monkeypatch):
+ from monitoring import store
+ from monitoring.cloud import stats
+ from monitoring.queries import history
+ from monitoring.store import engine, initialize, save_readings
+ monkeypatch.setattr(store, 'cloud_mode', lambda: True)
+ db=engine('sqlite://');initialize(db)
+ t=datetime(2026,1,1)
+ for station,sensor in [('lokasi_2_kalibokor','distance2'),('lokasi_1_hang_tuah','distance')]:
+  rows=[dict(station=station,sensor=sensor,metric='water_level',observed_at=t+timedelta(minutes=5*i),received_at=t,value=477.1,unit='cm',source='test',record_key='5m:'+str(i),verification='test') for i in range(4)]
+  monkeypatch.setattr(store, 'cloud_mode', lambda: False)
+  save_readings(db,rows)
+  monkeypatch.setattr(store, 'cloud_mode', lambda: True)
+  with db.begin() as c:
+   for i,(samples,valid,invalid) in enumerate([(10,10,0),(4,4,0),(10,9,1),(10,9,0)]):
+    c.execute(stats.insert().values(station=station,sensor=sensor,bucket=rows[i]['observed_at'],minimum=477.1,maximum=477.1,samples=samples,valid_samples=valid,zero_samples=0,invalid_samples=invalid,median_distance=None))
+  points=history(db,station,t,t+timedelta(hours=1),sensor=sensor)['series'][0]['points']
+  assert [p['value'] for p in points] == ([477.1,None,None,None] if station=='lokasi_2_kalibokor' else [None]*4)
+  if station=='lokasi_2_kalibokor':
+   assert abs(points[0]['waterLevelCm']-135.9)<1e-8
+   assert points[0]['range']==[477.1,477.1]
+ db.dispose()
+
+
+def test_operator_confirmed_sensor_references():
+ from monitoring.catalog import measurement, get_station
+ expected={'lokasi_1_hang_tuah':{'distance':500},'lokasi_2_kalibokor':{'distance1':613,'distance2':613},'lokasi_3_rumah_pompa_pucang':{'distance1':435,'distance2':530},'lokasi_4_pln_menur':{'distance1':283}}
+ for station,sensors in expected.items():
+  for sensor,reference in sensors.items():
+   assert measurement(station,sensor)['referenceCm']==reference
+ assert get_station('lokasi_3_rumah_pompa_pucang')['referenceCm'] is None

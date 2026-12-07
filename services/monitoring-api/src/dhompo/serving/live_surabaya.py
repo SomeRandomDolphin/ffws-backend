@@ -282,7 +282,7 @@ class LiveSurabaya:
                             bucket = observed.replace(minute=(observed.minute // 30)*30, second=0, microsecond=0)
                             history[bucket.isoformat()] = {"time": row["time"], "valueCm": finite(row.get(column))}
                 raw_value = finite(latest.get(column)) if latest else None
-                reference_cm = finite(spec.get("reference_cm"))
+                reference_cm = finite(spec.get("reference_cm_by_sensor", {}).get(column, spec.get("reference_cm")))
                 water_level = (
                     max(0.0, reference_cm - raw_value)
                     if raw_value is not None and reference_cm is not None

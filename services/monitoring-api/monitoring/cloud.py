@@ -128,7 +128,8 @@ def sync(db,force=False):
             if not latest: continue
             state=read_source(db,source); previous=json.loads(state.get('detail') or '{}')
             signals=sorted([station,column] for station,column in group['signals'])
-            compatible=previous.get('aggregation_version')=='median-v2' and previous.get('signals')==signals
+            references=sorted([station,column,meta.get('referenceCm')] for (station,column),meta in group['signals'].items())
+            compatible=previous.get('aggregation_version')=='median-v2' and previous.get('signals')==signals and previous.get('references')==references
             if not force and previous.get('compact_id')==latest[0] and compatible:
                 set_source(db,source,last_success=now(),error=None); continue
             end=min(floor5(timestamp(latest[1])),floor5(now()))
@@ -147,7 +148,7 @@ def sync(db,force=False):
                     conn.execute(delete(observations).where(observations.c.station==station,observations.c.source==source,observations.c.observed_at<end-timedelta(days=30)))
                     for st,col in group['signals']:
                         if st==station: conn.execute(delete(stats).where(stats.c.station==st,stats.c.sensor==col,stats.c.bucket<end-timedelta(days=30)))
-            set_source(db,source,cursor=latest[0],last_success=now(),error=None,detail=json.dumps({'compact_id':latest[0],'compact_end':end.isoformat(),'interval_seconds':300,'aggregation_version':'median-v2','signals':signals}))
+            set_source(db,source,cursor=latest[0],last_success=now(),error=None,detail=json.dumps({'compact_id':latest[0],'compact_end':end.isoformat(),'interval_seconds':300,'aggregation_version':'median-v2','signals':signals,'references':references}))
         except Exception:
             set_source(db,source,error='Sinkronisasi agregat MySQL belum berhasil; data tersimpan tetap tersedia.')
             import logging; logging.getLogger(__name__).exception('Compact source sync failed: %s',source)

@@ -111,8 +111,9 @@ def cycle(db, clock=None, force_issue=False):
         for location in live_config()["locations"]:
             if location["key"] in EXCLUDED_STATIONS:
                 continue
-            station=location["key"]; spec=location["water_level"]; ref=spec["reference_cm"]
+            station=location["key"]; spec=location["water_level"]
             for sensor in spec["columns"]:
+                ref=spec.get("reference_cm_by_sensor", {}).get(sensor, spec["reference_cm"])
                 run_id=f"{VERSION}:{station}:{sensor}:{origin.isoformat()}"
                 with db.connect() as conn:
                     if conn.execute(select(runs.c.id).where(runs.c.id==run_id)).first(): continue
@@ -192,7 +193,7 @@ def latest_available_preview(db, station, sensor):
     location=next((loc for loc in live_config()["locations"] if loc["key"]==station),None)
     if location is None or sensor not in location["water_level"]["columns"]:
         return {"status":"unavailable","reason":"Sensor prediksi tidak tersedia.","points":[]}
-    ref=location["water_level"]["reference_cm"]
+    ref=location["water_level"].get("reference_cm_by_sensor", {}).get(sensor, location["water_level"]["reference_cm"])
     grid=bins(read_rows(db,station,sensor,origin-timedelta(hours=12),origin,clock),ref,origin)
     values=[grid.get(origin-timedelta(minutes=5*i)) for i in range(71,-1,-1)]
     valid=sum(v is not None for v in values)
